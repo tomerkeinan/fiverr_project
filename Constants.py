@@ -1,0 +1,4 @@
+MAX_TRIES_TO_GENERATE_CODE = 5
+FRAUD_VALIDATION_WAIT_TIME = 0.1
+
+FAILED_TO_GENERATE_CODE_ERR_MSG = "Could not generate unique code after retries"

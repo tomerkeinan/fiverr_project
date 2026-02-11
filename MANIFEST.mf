@@ -1,0 +1,38 @@
+Manifest-Version: 1.0
+
+Name: Fiverr Shareable Links Service
+Status: Prototype / MVP
+
+---
+
+### What Works
+We have implemented the core functional requirements:
+*   **Link Generation**: Successfully creates unique short links and handles seller-scoped idempotency.
+*   **Redirection**: Correctly redirects to the original URL.
+*   **Tracking**: Records valid clicks and filters out (simulated) fraud.
+*   **Analytics**: Provides paginated stats with monthly breakdowns and earnings calculation.
+
+*Note*: While the automated test suite passes and manual verification via Postman confirms the main flows, the system has not undergone extensive load testing or exhaustive edge-case analysis due to time constraints. It appears stable for the defined use cases.
+
+### What Is Missing
+*   **Advanced Fraud Detection**: Currently uses a simulated 100ms delay. Real-world implementation would need IP rate limiting, bot detection, etc.
+*   **User Authentication**: The `seller_id` is currently passed as a raw string in the request body. In production, this should be extracted from a secure auth token (JWT).
+*   **Custom Short Codes**: Sellers cannot currently pick their own custom alias (e.g., `fiverr.com/s/my-gig`).
+
+### DB Justification
+**PostgreSQL** was chosen for this project.
+*   *Reason*: I previously worked on a project about two years ago using PostgreSQL, so it is the database technology I am most familiar with. This allowed me to move quickly without the learning curve of a NoSQL solution or a different SQL dialect. Its robust support for relational data (linking clicks to links) and powerful aggregation functions (`to_char`, `date_trunc`) made it a good fit for the analytics requirements.
+
+### Trade-offs & Design Decisions
+*   **Global ID for Clicks**: I chose to use a global `SERIAL` ID for the `clicks` table rather than a per-link counter. This simplifies the schema and allows for easier time-based aggregation, though it means click IDs are not sequential per link.
+*   **AI Code Generation**: To speed up development, I relied on AI to generate the boilerplate for SQLAlchemy models and Pydantic schemas. While I reviewed the code, I didn't have time to deeply verify every single import or edge case in the generated libraries, trusting the standard patterns provided.
+*   **Synchronous Fraud Check**: The `validate_click` function sleeps for 100ms. In a high-scale async environment, this blocking call (even if `time.sleep` is replaced with `asyncio.sleep`) adds latency. A production system might offload this to a background worker queue (Celery/Kafka) to keep the redirect instant.
+
+### AI Usage & Prompts
+**Main Prompts Used:**
+1.  "Design and implement the backend service that powers this experience... Functional Requirements: POST /links, GET /:short_code, GET /stats."
+2.  "First lets discuss about the architecture. What tables the DB needs to have and what rows in each table."
+3.  "I think at clicks table we need to change the id, I think the short code need to be the primary key and we need to have another field of clicks_counter which is increment" (Discussion on DB design)
+4.  "Lets make get_stats cleaner by extracting each step (when possible) to a different function"
+5.  "I want to do some simple testing, not complicate things... provide a sufficent automated test suite"
+6.  "Ensure your application has a comprehensive README.md... and MANIFEST.mf"
