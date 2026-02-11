@@ -12,8 +12,8 @@ A backend service that allows sellers to generate short, trackable links for the
 
 1.  **Clone the repository**:
     ```sh
-    git clone <repository-url>
-    cd <repository-folder>
+    git clone https://github.com/tomerkeinan/fiverr_project.git
+     cd fiverr_project
     ```
 
 2.  **Create a virtual environment**:
